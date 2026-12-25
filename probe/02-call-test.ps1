@@ -10,6 +10,7 @@ param([Parameter(Mandatory)] [ValidateSet('Uplink', 'Downlink', 'Echo')] [string
 
 . (Join-Path $PSScriptRoot 'common.ps1')
 Initialize-Probe
+$report = Start-Report ("report-02-$Test.txt")
 
 function New-Digits { , @(1..4 | ForEach-Object { Get-Random -Minimum 1 -Maximum 7 }) }
 

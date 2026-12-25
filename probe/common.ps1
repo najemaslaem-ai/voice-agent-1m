@@ -14,6 +14,31 @@ function Hide-Private([string] $Text) {
     $t -replace '\([^()]*(?:\([^()]*\)[^()]*)*?\s(Hands-Free HF Audio|A2DP SNK)\)', '(<phone> $1)'
 }
 
+# Removes the PowerShell transcript header (it carries the Windows user and computer
+# name) and hides device addresses, so the saved report is safe to send.
+function Protect-Report([string] $Path) {
+    if (-not (Test-Path $Path)) { return }
+    $drop = '^(\*{5,}|(Windows )?PowerShell transcript|GitCommitId|OS|Platform|Clipboard|Start time|End time|Username|RunAs User|Configuration Name|Machine|Host Application|Process ID|PSVersion|PSEdition|PSCompatibleVersions|BuildVersion|CLRVersion|WSManStackVersion|PSRemotingProtocolVersion|SerializationVersion|Host Version)'
+    $kept = Get-Content -LiteralPath $Path | Where-Object { $_ -notmatch $drop } | ForEach-Object { Hide-Private $_ }
+    Set-Content -LiteralPath $Path -Value $kept -Encoding UTF8
+}
+
+# Starts a scrubbed transcript. Returns the file path, or $null when unavailable.
+function Start-Report([string] $Name) {
+    $path = Join-Path $PSScriptRoot $Name
+    try { Start-Transcript -Path $path -Force -ErrorAction Stop | Out-Null; return $path }
+    catch { Write-Host "Could not save a report file: $($_.Exception.Message)"; return $null }
+}
+
+function Stop-Report($Path) {
+    if (-not $Path) { return }
+    try { Stop-Transcript | Out-Null } catch { }
+    Protect-Report $Path
+    Write-Host ""
+    Write-Host "Report saved: $Path"
+    Write-Host "Open it, read it, then send it to Claude."
+}
+
 function Get-DeviceProperty([string] $InstanceId, [string] $Key) {
     (Get-PnpDeviceProperty -InstanceId $InstanceId -KeyName $Key -ErrorAction SilentlyContinue).Data
 }
