@@ -1,0 +1,43 @@
+# إثبات صوت: مكالمة جوال حقيقية ↔ وكيل ElevenLabs
+
+المرحلة الحالية: **إثبات الصوت فقط**. لا يوجد ربط بالوكيل، ولن يُكتب قبل نجاح الاتجاهين داخل مكالمة حقيقية.
+
+- [التحقيق والقرار والجداول](docs/feasibility-ar.md)
+- `probe/01-inspect.ps1`: فحص للقراءة فقط. لا يثبّت ولا يغيّر ولا يسجّل ولا يرسل.
+- `probe/02-call-test.ps1`: اختبار الاتجاهين. يُصدر صوتًا داخل المكالمة، فلا يُشغّل إلا بعد نجاح الأول وبموافقتك.
+
+## الخطوة 1: الفحص (دون مكالمة)
+
+افتح PowerShell داخل مجلد `probe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\01-inspect.ps1
+```
+
+## الخطوة 2: المراقبة أثناء مكالمة
+
+شغّل الأمر، ثم اتصل من الجوال الأول وأجب من Phone Link:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\01-inspect.ps1 -Watch
+```
+
+## الخطوة 3: اختبار الصوت (بعد مراجعة نتيجة الخطوة 2)
+
+اكتم ميكروفون اللابتوب من **إعدادات Windows > النظام > الصوت**، وليس من نافذة المكالمة. ثم أثناء المكالمة، بالترتيب:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\02-call-test.ps1 -Test Uplink
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\02-call-test.ps1 -Test Downlink
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\02-call-test.ps1 -Test Echo
+```
+
+## الإيقاف والإزالة
+
+`Ctrl+C` يوقف الأداة، ولكل مسار صوت حد أقصى 30 ثانية. أغلق المكالمة بنفسك وألغِ كتم الميكروفون. لم يُثبَّت شيء، فالإزالة هي حذف المجلد.
