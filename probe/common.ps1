@@ -11,7 +11,10 @@ function Initialize-Probe {
 function Hide-Private([string] $Text) {
     $t = $Text -replace '(?i)(?<![0-9a-f])([0-9a-f]{2}[:_-]){5}[0-9a-f]{2}(?![0-9a-f])', '<address>'
     $t = $t -replace '(?i)(?<![0-9a-f])[0-9a-f]{12}(?![0-9a-f])', '<address>'
-    $t -replace '\([^()]*(?:\([^()]*\)[^()]*)*?\s(Hands-Free HF Audio|A2DP SNK)\)', '(<phone> $1)'
+    $t = $t -replace '\([^()]*(?:\([^()]*\)[^()]*)*?\s(Hands-Free HF Audio|A2DP SNK)\)', '(<phone> $1)'
+    # A whole string that IS a device name, e.g. "Ahmad's A54 Hands-Free AG". Anchored at the
+    # end on purpose: a report line carries text after the name, so this cannot eat a line.
+    $t -replace '(?i)^.+?\s+(Hands-Free(\s+(AG|HF))?(\s+Audio)?|A2DP SNK)$', '<phone> $1'
 }
 
 # Removes the PowerShell transcript header (it carries the Windows user and computer

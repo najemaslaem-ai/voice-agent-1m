@@ -8,9 +8,17 @@
 
 كل أداة تحفظ تقريرًا نصيًا بجانبها (`report-...txt`) بعد حذف اسم المستخدم واسم الجهاز وعناوين البلوتوث، فأرسله كما هو.
 
-## الخطوة 1: الفحص (دون مكالمة)
+## الخطوة 0: الجاهزية وفتح Phone Link
 
 افتح PowerShell داخل مجلد `probe`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\00-prepare.ps1
+```
+
+تفحص إصدار Windows والبلوتوث وخدمته وPhone Link وأجهزة الصوت الافتراضية، ثم تفتح Phone Link وتعرض خطوات الاقتران التي تخصك. أضف `-NoLaunch` إن أردت الفحص دون فتح شيء.
+
+## الخطوة 1: الفحص التفصيلي (دون مكالمة)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\01-inspect.ps1
